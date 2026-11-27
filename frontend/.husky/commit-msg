@@ -1,0 +1,4 @@
+# Git passes the message file relative to the repository root; resolve it before leaving the root.
+case "$1" in /*) msg="$1" ;; *) msg="$(pwd)/$1" ;; esac
+cd frontend || exit 1
+npx --no -- commitlint --edit "$msg"

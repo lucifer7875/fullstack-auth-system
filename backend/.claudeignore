@@ -1,0 +1,18 @@
+# Dependencies + build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.husky/_/
+
+# Lockfiles
+package-lock.json
+skills-lock.json
+
+# Secrets (examples stay readable)
+.env
+.env.*
+!.env.example
+!.env.test.example
+*.pem
+*.key
