@@ -1,0 +1,10 @@
+# Hooks live in backend/.husky; git runs them from the repository root.
+cd backend || exit 1
+
+if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env(\.test)?\.example$'; then
+  echo "❌ .env file staged. Remove it: git restore --staged <file>"
+  exit 1
+fi
+
+node .claude/scripts/check-git-names.mjs branch || exit 1
+npx lint-staged

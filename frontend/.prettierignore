@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+coverage
+package-lock.json
+# Project documentation is maintained by hand
+*.md
+requirement
+test-cases
+next-env.d.ts
+# Vendored / verbatim Claude skill files
+.claude/skills

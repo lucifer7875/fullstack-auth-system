@@ -1,0 +1,1 @@
+chore: scaffold backend and frontend with setup, tooling and docs Set up the NestJS 12 API and the Next.js 16 web app. No auth features yet.

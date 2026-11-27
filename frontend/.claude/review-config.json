@@ -1,0 +1,23 @@
+{
+  "baseBranch": "main",
+  "remote": "origin",
+  "docsIndex": "docs/README.md",
+  "docsDir": "docs/features",
+  "saveReports": true,
+  "reviewsDir": "docs/code-review",
+  "ticketPattern": null,
+  "branchPattern": "{type}/{slug}/{slug}",
+  "branchTypes": ["feature", "fix", "chore", "docs", "refactor", "test"],
+  "exemptBranches": ["main"],
+  "ignore": [
+    "node_modules/**",
+    ".next/**",
+    "coverage/**",
+    "package-lock.json",
+    "skills-lock.json",
+    "tsconfig.tsbuildinfo",
+    "next-env.d.ts",
+    ".claude/skills/ui-ux-pro-max/**",
+    ".claude/skills/ponytail/**"
+  ]
+}
