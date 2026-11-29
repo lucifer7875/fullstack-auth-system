@@ -1,19 +1,19 @@
 # Password Reset Flow — OPTIONAL (Bonus)
 
 **Priority:** Optional
-**PDF reference:** Bonus #1 — "Forgot password → email link (can be mocked/logged, no real email service required) → reset password page."
+**PDF reference:** Bonus #1 — "Forgot password → email link (can be mocked/logged, no real email service required) → reset password page." (Implemented with real SMTP; see Update below.)
 
 ---
 
 ## 1. Overview
-Two endpoints: request a reset link, then set a new password with the token from that link. Email sending is **mocked**: the link is written to the server log (behind a `MailService` interface so a real provider can be plugged in later).
+Two endpoints: request a reset link, then set a new password with the token from that link. Email is **sent over SMTP** (`SMTP_*` / `MAIL_FROM` env vars, `nodemailer`) behind a `MailService` interface. *Update:* the PDF allowed mocking; the project now sends real mail and tests use a recording fake.
 
 ## 2. Functional requirements
 ### 2.1 Request reset — `POST /api/auth/forgot-password`
 1. Body `{ "email": "…" }`.
 2. **Always** respond `200` with the same message, whether or not the email exists (prevents account enumeration).
 3. If the user exists: invalidate previous unused reset tokens, create a random token (32 bytes, base64url), store its SHA-256 hash in `password_reset_tokens` with `expires_at = now + 30 min`.
-4. Log: `[MOCK EMAIL] Password reset for jane@example.com: http://localhost:3000/reset-password?token=<raw>`.
+4. Email the link `http://localhost:3000/reset-password?token=<raw>` (the raw token is never logged). A send failure is logged and never changes the response.
 
 ### 2.2 Reset — `POST /api/auth/reset-password`
 1. Body `{ "token": "…", "password": "…" }`.

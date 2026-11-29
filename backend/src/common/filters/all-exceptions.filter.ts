@@ -26,6 +26,8 @@ const DEFAULT_CODE_BY_STATUS: Readonly<Record<number, ErrorCode>> = {
 interface NormalizedError {
   status: number;
   body: ApiErrorResponse;
+  /** Seconds, sent as the `Retry-After` header (429 responses). */
+  retryAfter?: number;
 }
 
 /**
@@ -41,7 +43,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
 
-    const { status, body } = this.normalize(exception);
+    const { status, body, retryAfter } = this.normalize(exception);
 
     if (isServerError(status)) {
       this.logger.error(
@@ -50,6 +52,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       );
     }
 
+    if (retryAfter !== undefined) response.setHeader('Retry-After', String(retryAfter));
     response.status(status).json(body);
   }
 
@@ -91,7 +94,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? fields.code
         : (DEFAULT_CODE_BY_STATUS[status] ?? ErrorCode.BAD_REQUEST),
       toMessage(fields.message) ?? exception.message,
-      Array.isArray(fields.details) ? (fields.details as ApiErrorDetail[]) : undefined,
+      {
+        details: Array.isArray(fields.details) ? (fields.details as ApiErrorDetail[]) : undefined,
+        retryAfter: typeof fields.retryAfter === 'number' ? fields.retryAfter : undefined,
+      },
     );
   }
 
@@ -99,11 +105,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
     status: number,
     code: string,
     message: string,
-    details?: ApiErrorDetail[],
+    { details, retryAfter }: { details?: ApiErrorDetail[]; retryAfter?: number } = {},
   ): NormalizedError {
     return {
       status,
       body: { success: false, error: { code, message, ...(details && { details }) } },
+      ...(retryAfter !== undefined && { retryAfter }),
     };
   }
 }

@@ -5,7 +5,7 @@
 ## Project
 - `auth-frontend`: web client of the full stack auth system (register, login, refresh, logout, protected pages, profile).
 - Frontend only, in `frontend/` of a two-app repo; the NestJS API is in `../backend` (separate `.claude/`).
-- Status: setup done, auth features not built yet. Specs: `requirement/<feature>.md`; test tickets: `test-cases/`.
+- Status: all features built — register, login, transparent refresh, logout, protected routes, profile, plus the bonuses (password reset, email verification, admin user list, rate-limit feedback). Specs: `requirement/<feature>.md`; test tickets: `test-cases/`; feature docs: `docs/features/`.
 
 ## Tech stack
 | Area | Choice |
@@ -33,16 +33,20 @@
 | Audit | `npm audit --audit-level=high` |
 
 ## Folder map
-- `src/app/` routes: `(public)/` auth pages, `(protected)/` pages behind the layout guard, `layout.tsx`, `page.tsx`.
-- `src/features/<feature>/` → `schemas.ts`, `api.ts`, hooks · `src/components/{ui,forms,layout}/` shared UI.
-- `src/lib/api-client.ts` (only Axios instance) · `src/lib/errors.ts` · `src/store/auth-store.ts` · `src/types/api.ts`.
-- `src/proxy.ts` route protection (Next 16 name for middleware). Tests sit beside source as `*.test.ts(x)`.
+- `src/app/` routes: `(public)/{login,register,forgot-password,reset-password,verify-email}`, `(protected)/{dashboard,profile,admin/users}` behind `<AuthGuard>`, `error.tsx`, `not-found.tsx`, `page.tsx` (landing).
+- `src/features/auth/` → `api.ts`, `schemas.ts`, `form-errors.ts`, `use-countdown.ts`, `components/` (forms, `AuthGuard`, `RequireRole`, `ResendVerification`, `VerifyEmailStatus`).
+- `src/features/users/` → `components/` (`DashboardContent`, `ProfileContent`, `AdminUsersContent`), `format.ts`.
+- `src/components/{ui,forms,layout}/` shared UI (`Button`, `Alert`, `Spinner`, `FormField`, `AuthCard`, `NavBar`, `VerifyEmailBanner`).
+- `src/lib/` → `api-client.ts` (only Axios instance + single-flight refresh), `errors.ts` (code → message), `safe-redirect.ts`, `navigation.ts`, `use-remote.ts` · `src/store/auth-store.ts` · `src/types/api.ts`.
+- `src/proxy.ts` route protection (Next 16 name for middleware). Tests sit beside source as `*.test.ts(x)`; helpers in `src/test-utils/`.
 
 ## Conventions
 - API calls only via `src/features/<feature>/api.ts` → `apiClient`; components never import `axios` / call `fetch`.
 - Browser talks only to same-origin `/api/*`; `next.config.ts` rewrites it to `BACKEND_URL`.
 - Tokens are httpOnly cookies set by the backend; nothing auth-related in localStorage / sessionStorage / Zustand persist.
 - Protected pages live under `src/app/(protected)/` and in `proxy.ts` `matcher`.
+- `useSearchParams()` components are wrapped in `<Suspense>` by their page; data loading in components uses `useRemote` (no setState inside effects).
+- `lib/api-client.ts` never imports the store: the store registers `registerSessionHooks` (avoids an import cycle).
 - Map `ApiError.error.code` to a user message in `src/lib/errors.ts`; never render raw server errors.
 - `@/` alias for `src/`; inline `type` imports; `===` only; no `console.log`.
 - Lint limits: complexity 10 · function 80 lines · depth 3 · params 4 · file 300 lines.

@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -11,14 +12,20 @@ export const API_PREFIX = 'api';
 export interface AppSetupOptions {
   /** The only browser origin allowed by CORS (the web app). */
   clientOrigin: string;
+  /** Read the client IP from `X-Forwarded-For` (only when behind a trusted reverse proxy). */
+  trustProxy?: boolean;
 }
 
 /**
  * Cross-cutting HTTP configuration. Shared by `main.ts` and the e2e tests so tests exercise
  * exactly the pipes, filters and middleware that production runs.
  */
-export function setupApp(app: INestApplication, { clientOrigin }: AppSetupOptions): void {
+export function setupApp(
+  app: INestApplication,
+  { clientOrigin, trustProxy = false }: AppSetupOptions,
+): void {
   app.setGlobalPrefix(API_PREFIX);
+  if (trustProxy) (app as NestExpressApplication).set('trust proxy', 1);
 
   app.use(helmet());
   app.use(cookieParser());

@@ -11,7 +11,10 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
 
-  setupApp(app, { clientOrigin: config.get('CLIENT_ORIGIN', { infer: true }) });
+  setupApp(app, {
+    clientOrigin: config.get('CLIENT_ORIGIN', { infer: true }),
+    trustProxy: config.get('TRUST_PROXY', { infer: true }),
+  });
   if (config.get('NODE_ENV', { infer: true }) !== NodeEnv.Production) {
     setupSwagger(app);
   }

@@ -21,6 +21,10 @@ export function buildDataSourceOptions(connection: DatabaseConnection): DataSour
   return {
     type: 'postgres',
     ...connection,
+    // Primary keys default to gen_random_uuid() (built into PostgreSQL 13+), so no extension
+    // has to be installed and the app needs no superuser rights.
+    uuidExtension: 'pgcrypto',
+    installExtensions: false,
     entities: [join(__dirname, '..', 'modules', '**', '*.entity.{ts,js}')],
     migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
     namingStrategy: new SnakeNamingStrategy(),

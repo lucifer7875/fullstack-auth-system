@@ -21,3 +21,28 @@ export interface ApiError {
     details?: ApiErrorDetail[];
   };
 }
+
+export type UserRole = 'user' | 'admin';
+
+/** Safe user fields returned by the API (never a password hash or token). */
+export interface PublicUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  emailVerified: boolean;
+  /** ISO-8601 UTC. */
+  createdAt: string;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  pagination: Pagination;
+}

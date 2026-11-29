@@ -28,7 +28,7 @@
 | `REFRESH_TOKEN_EXPIRES_DAYS` | 7 | |
 | `BCRYPT_ROUNDS` | 12 | |
 | `COOKIE_SECURE` | false (true in prod) | |
-| `APP_URL` | http://localhost:3000 | links in mocked emails (bonus) |
+| `APP_URL` | http://localhost:3000 | links in emails (bonus) |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | — | bonus admin seed |
 
 ## 3. Repository hygiene

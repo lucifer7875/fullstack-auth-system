@@ -6,11 +6,11 @@
 ---
 
 ## 1. Overview
-After registration a verification token is created and the link is **logged** (mock email). Until verified, the user can log in and see their profile, but restricted endpoints return `403 EMAIL_NOT_VERIFIED`.
+After registration a verification token is created and the link is **emailed over SMTP** (the PDF allowed mocking; real mail is sent via the `SMTP_*` env vars). Until verified, the user can log in and see their profile, but restricted endpoints return `403 EMAIL_NOT_VERIFIED`.
 
 ## 2. Functional requirements
 1. On register: create token (32 random bytes, base64url), store SHA-256 hash in `email_verification_tokens`, `expires_at = now + 24 h`.
-2. Log: `[MOCK EMAIL] Verify jane@example.com: http://localhost:3000/verify-email?token=<raw>`.
+2. Email the link `http://localhost:3000/verify-email?token=<raw>` (the raw token is never logged).
 3. `POST /api/auth/verify-email` body `{ "token": "…" }`:
    - valid, unused, unexpired → set `users.email_verified_at = now`, `used_at = now`, respond 200;
    - otherwise → `400 INVALID_OR_EXPIRED_TOKEN`;
