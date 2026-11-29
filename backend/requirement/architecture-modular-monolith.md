@@ -28,7 +28,7 @@ PostgreSQL
 | `UsersModule` | `User` entity, user lookup/creation, `/users/me`, admin list | `UsersService` | — | Mandatory |
 | `AuthModule` | register, login, refresh, logout, `RefreshToken` entity, JWT guard, cookies | guards, decorators | `UsersModule`, `JwtModule` | Mandatory |
 | `HealthModule` | `GET /api/health` | — | — | Mandatory |
-| `MailModule` | Mock mail sender (logs links) behind a `MailService` interface | `MailService` | — | Optional (bonus) |
+| `MailModule` | SMTP mail sender (nodemailer) behind a `MailService` interface | `MailService` | — | Optional (bonus) |
 
 **Boundary rules**
 1. A module never injects another module's **repository** — only its exported **service** (e.g. `AuthService` calls `UsersService.findByEmail()`, never `Repository<User>`).

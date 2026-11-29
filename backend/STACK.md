@@ -14,11 +14,12 @@
 | Validation | class-validator + class-transformer DTOs, global `ValidationPipe` |
 | API docs | `@nestjs/swagger` (OpenAPI 3) at `/api/docs` |
 | Rate limiting (bonus) | `@nestjs/throttler` + failed-login counter |
+| Mail (bonus) | `nodemailer` over SMTP |
 | Testing | Jest + Supertest (unit + e2e) |
 | Lint / format | ESLint (flat config, typescript-eslint) + Prettier |
 | Containers | **None** — Docker not used (project decision) |
 
-\* Mail module only for bonus features (mock — logs links).
+\* Mail module only for bonus features: real SMTP via `nodemailer` (`SMTP_*`, `MAIL_FROM`); tests swap it for a recorder.
 
 ## 2. Versions, LTS & end of support
 

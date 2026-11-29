@@ -3,11 +3,15 @@ import { NodeEnv, validateEnv } from './env.validation';
 const validEnv = {
   CLIENT_ORIGIN: 'http://localhost:3000',
   APP_URL: 'http://localhost:3000',
+  DB_TYPE: 'postgres',
   DB_HOST: 'localhost',
   DB_NAME: 'auth_db',
   DB_USER: 'postgres',
   DB_PASSWORD: 'postgres',
   JWT_ACCESS_SECRET: 'a-random-secret-that-is-at-least-32-characters-long',
+  SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  MAIL_FROM: 'Auth System <noreply@example.com>',
 };
 
 describe('validateEnv', () => {
@@ -17,7 +21,12 @@ describe('validateEnv', () => {
     expect(env).toMatchObject({
       NODE_ENV: NodeEnv.Development,
       PORT: 4000,
+      DB_TYPE: 'postgres',
       DB_PORT: 5432,
+      SMTP_SECURE: false,
+      SMTP_TLS_REJECT_UNAUTHORIZED: true,
+      RATE_LIMIT_ENABLED: true,
+      TRUST_PROXY: false,
       JWT_ACCESS_EXPIRES_IN: '15m',
       REFRESH_TOKEN_EXPIRES_DAYS: 7,
       BCRYPT_ROUNDS: 12,
@@ -55,6 +64,38 @@ describe('validateEnv', () => {
         JWT_ACCESS_SECRET: 'change_me_to_a_random_string_of_at_least_32_chars',
       }),
     ).toThrow(/placeholder/);
+  });
+
+  it('lets rate limiting be switched off and the proxy be trusted explicitly', () => {
+    const env = validateEnv({ ...validEnv, RATE_LIMIT_ENABLED: 'false', TRUST_PROXY: 'true' });
+
+    expect(env.RATE_LIMIT_ENABLED).toBe(false);
+    expect(env.TRUST_PROXY).toBe(true);
+  });
+
+  it('verifies SMTP certificates unless explicitly disabled', () => {
+    expect(validateEnv(validEnv).SMTP_TLS_REJECT_UNAUTHORIZED).toBe(true);
+    expect(
+      validateEnv({ ...validEnv, SMTP_TLS_REJECT_UNAUTHORIZED: 'false' })
+        .SMTP_TLS_REJECT_UNAUTHORIZED,
+    ).toBe(false);
+  });
+
+  it('rejects an unsupported DB_TYPE', () => {
+    expect(() => validateEnv({ ...validEnv, DB_TYPE: 'mysql' })).toThrow(/DB_TYPE/);
+  });
+
+  it('requires the SMTP host, port and sender', () => {
+    const { SMTP_HOST: _host, MAIL_FROM: _from, ...rest } = validEnv;
+
+    expect(() => validateEnv(rest)).toThrow(/SMTP_HOST[\s\S]*MAIL_FROM|MAIL_FROM[\s\S]*SMTP_HOST/);
+  });
+
+  it('treats SMTP credentials as optional', () => {
+    const env = validateEnv(validEnv);
+
+    expect(env.SMTP_USER).toBeUndefined();
+    expect(env.SMTP_PASSWORD).toBeUndefined();
   });
 
   it('rejects an out-of-range port', () => {

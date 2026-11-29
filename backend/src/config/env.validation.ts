@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsEmail,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -47,6 +48,10 @@ export class EnvironmentVariables {
   APP_URL!: string;
 
   // Database
+  /** Database engine. Only PostgreSQL is supported; the variable exists so the engine is explicit. */
+  @IsIn(['postgres'], { message: 'DB_TYPE must be "postgres" (the only supported engine)' })
+  DB_TYPE = 'postgres' as const;
+
   @IsString()
   @IsNotEmpty()
   DB_HOST!: string;
@@ -95,6 +100,55 @@ export class EnvironmentVariables {
   @Transform(({ value }: { value: unknown }) => value === true || value === 'true')
   @IsBoolean()
   COOKIE_SECURE: boolean = false;
+
+  // Mail (SMTP) — used for password-reset and email-verification messages
+  @IsString()
+  @IsNotEmpty()
+  SMTP_HOST!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  SMTP_PORT!: number;
+
+  /** Implicit TLS (port 465). Leave false for plain / STARTTLS relays. */
+  @Transform(({ value }: { value: unknown }) => value === true || value === 'true')
+  @IsBoolean()
+  SMTP_SECURE: boolean = false;
+
+  /**
+   * Verify the SMTP server's TLS certificate (default). Set to false only for an internal relay
+   * with a self-signed certificate or one that is not issued for the host / IP you connect to.
+   */
+  @Transform(({ value }: { value: unknown }) => value !== false && value !== 'false')
+  @IsBoolean()
+  SMTP_TLS_REJECT_UNAUTHORIZED: boolean = true;
+
+  /** Leave empty for relays that do not require authentication. */
+  @IsOptional()
+  @IsString()
+  SMTP_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_PASSWORD?: string;
+
+  /** `From` header, e.g. `My App <noreply@example.com>`. */
+  @IsString()
+  @IsNotEmpty()
+  MAIL_FROM!: string;
+
+  // Rate limiting / proxy
+  /** Master switch for request throttling (the failed-login limiter is always on). */
+  @Transform(({ value }: { value: unknown }) => value !== false && value !== 'false')
+  @IsBoolean()
+  RATE_LIMIT_ENABLED: boolean = true;
+
+  /** Set to true only behind a reverse proxy, so `req.ip` comes from `X-Forwarded-For`. */
+  @Transform(({ value }: { value: unknown }) => value === true || value === 'true')
+  @IsBoolean()
+  TRUST_PROXY: boolean = false;
 
   // Optional (bonus features)
   @Type(() => Number)
